@@ -11,6 +11,7 @@ ricklecity-website/
 ├─ css/style.css     tampilan (warna utama ada di bagian :root paling atas)
 ├─ js/config.js      PENGATURAN: IP server, versi, link Discord   <- paling sering diedit
 ├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri
+├─ api/status.js     fungsi Vercel: ping server Minecraft + jumlah member Discord (cache 30 detik)
 ├─ assets/           logo, favicon, dan gambar (sudah dikompres ke .webp)
 ├─ vercel.json       pengaturan Vercel (cache gambar + header keamanan)
 └─ README.md         panduan ini
@@ -31,6 +32,10 @@ ricklecity-website/
 > IP server di `js/config.js` adalah `ricklecity.my.id`. Status di hero ("Online · x pemain") membaca IP itu lewat api.mcsrvstat.us.
 >
 > **Catatan DNS:** domain `ricklecity.my.id` dipakai bersama. Website memakai record `A @` (ke Vercel), sedangkan server Minecraft memakai record **SRV** `_minecraft._tcp` (ke `dolphin.skyes.id` port `25623`). Keduanya tidak bentrok, jadi **jangan hapus record SRV itu** di Cloudflare.
+
+**Statistik live** (pemain online, kapasitas, member & online Discord) diambil dari `/api/status`, diperbarui tiap 60 detik (`refreshSeconds` di `js/config.js`).
+Server dibaca langsung lewat record SRV `ricklecity.my.id`; Discord dibaca dari kode undangan di link `discord`.
+Kalau link undangan Discord diganti atau kedaluwarsa, ganti juga di `js/config.js` (dan opsional env `DISCORD_INVITE` di Vercel). Pakai undangan **Never expire** supaya angka Discord tidak hilang.
 
 Tips gambar: pakai ukuran lebar ±1600px untuk versi besar dan ±720px untuk versi kecil (`-sm.webp`), format `.webp` supaya ringan.
 
