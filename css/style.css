@@ -224,6 +224,13 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .stat--discord .stat__label svg { color: #8b93f8; }
 .stat__value { font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -.5px; }
 .stat__sub { color: var(--muted); font-size: .84rem; }
+.stat__value { font-variant-numeric: tabular-nums; }
+.stat__value.is-counting { animation: numGlow 1.6s var(--ease); }
+@keyframes numGlow {
+  0% { color: var(--accent-2); text-shadow: 0 0 18px rgba(96, 165, 250, .7); transform: translateY(6px); }
+  60% { color: var(--accent-2); text-shadow: 0 0 12px rgba(96, 165, 250, .4); transform: none; }
+  100% { color: var(--text); text-shadow: none; }
+}
 .stat__bar { height: 6px; margin-top: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .stat__bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width .8s var(--ease); }
 .dot--red { background: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, .2); }

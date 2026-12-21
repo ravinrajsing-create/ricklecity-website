@@ -257,6 +257,50 @@
     var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     var inviteCode = (SITE.discord || "").split("/").pop();
 
+    /* Animasi angka naik (count-up) dari angka sebelumnya (awal = 0) ke angka baru */
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var tween = function (from, to, ms, step) {
+      if (reduceMotion || from === to) { step(to); return; }
+      var t0 = performance.now();
+      var frame = function (now) {
+        var k = Math.min(1, (now - t0) / ms);
+        var e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k); // easeOutExpo: cepat lalu melambat
+        step(Math.round(from + (to - from) * e));
+        if (k < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    };
+    var countTo = function (id, to, suffix) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var from = Number(el.dataset.val || 0);
+      el.dataset.val = to;
+      if (from !== to || !el.dataset.done) {
+        el.classList.remove("is-counting"); void el.offsetWidth; el.classList.add("is-counting");
+      }
+      el.dataset.done = "1";
+      tween(from, to, 1600, function (v) { el.textContent = fmt(v) + (suffix || ""); });
+    };
+    var pillVal = { p: 0, m: 0 };
+    var countPill = function (p, m, ver) {
+      var fp = pillVal.p, fm = pillVal.m;
+      pillVal = { p: p, m: m };
+      tween(0, 1000, 1600, function (k) {
+        var e = k / 1000;
+        setText("statusText", "Online · " + fmt(Math.round(fp + (p - fp) * e)) + "/" +
+          fmt(Math.round(fm + (m - fm) * e)) + " pemain · Java " + ver);
+      });
+    };
+
+    /* Tunggu sampai bagian statistik terlihat di layar sebelum animasi pertama */
+    var whenVisible = new Promise(function (resolve) {
+      if (!("IntersectionObserver" in window)) return resolve();
+      var io = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); resolve(); }
+      }, { threshold: 0 });
+      io.observe(statsSection);
+    });
+
     var fromFallback = function () {
       return Promise.all([
         fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(SITE.ip)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
@@ -278,17 +322,19 @@
       [dot, mcDot].forEach(function (el) { el.classList.remove("is-online", "is-offline", "dot--green", "dot--red"); });
       if (s.online) {
         dot.classList.add("is-online"); mcDot.classList.add("dot--green");
-        setText("statusText", "Online · " + fmt(s.players) + "/" + fmt(s.max) + " pemain · Java " + ver);
-        setText("mcPlayers", fmt(s.players));
+        countPill(s.players, s.max, ver);
+        if ($("#mcPlayers").textContent === "Offline") $("#mcPlayers").dataset.val = 0;
+        countTo("mcPlayers", s.players);
         setText("mcSub", "pemain sedang bermain");
-        setText("mcMax", fmt(s.max) + " slot");
+        countTo("mcMax", s.max, " slot");
         $("#mcBar").style.width = (s.max ? Math.min(100, (s.players / s.max) * 100) : 0) + "%";
       } else {
         dot.classList.add("is-offline"); mcDot.classList.add("dot--red");
         setText("statusText", "Server offline · Java " + ver);
+        pillVal = { p: 0, m: 0 };
         setText("mcPlayers", "Offline");
         setText("mcSub", "server sedang tidak aktif");
-        setText("mcMax", "–");
+        setText("mcMax", "–"); $("#mcMax").dataset.val = 0;
         $("#mcBar").style.width = "0%";
       }
       var names = $("#mcNames");
@@ -307,11 +353,12 @@
       } else names.hidden = true;
 
       if (d.ok) {
-        setText("dcMembers", fmt(d.members));
+        countTo("dcMembers", d.members);
         setText("dcName", d.name ? "di server " + d.name : "member");
-        setText("dcOnline", fmt(d.online));
+        countTo("dcOnline", d.online);
       } else {
         setText("dcMembers", "–"); setText("dcName", "data belum tersedia"); setText("dcOnline", "–");
+        $("#dcMembers").dataset.val = 0; $("#dcOnline").dataset.val = 0;
       }
       var now = new Date();
       setText("statsUpdated", "Diperbarui otomatis · terakhir " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
@@ -321,7 +368,7 @@
       fetch("/api/status", { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .catch(fromFallback)
-        .then(render)
+        .then(function (data) { return whenVisible.then(function () { render(data); }); })
         .catch(function () { /* biarkan tampilan terakhir */ });
     };
     load();
