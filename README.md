@@ -1,6 +1,6 @@
 # Website Rickle City Roleplay
 
-Website statis (HTML + CSS + JS biasa, tanpa build) untuk server Minecraft roleplay **Rickle City**.
+Website statis (HTML + CSS + JS biasa) dengan satu fungsi API berbahasa **Rust** untuk server Minecraft roleplay **Rickle City**.
 Siap di-deploy ke **Vercel** lewat **GitHub**, dengan domain **ricklecity.my.id**.
 
 ## Isi folder
@@ -11,7 +11,8 @@ ricklecity-website/
 ├─ css/style.css     tampilan (warna utama ada di bagian :root paling atas)
 ├─ js/config.js      PENGATURAN: IP server, versi, link Discord   <- paling sering diedit
 ├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri
-├─ api/status.js     fungsi Vercel: ping server Minecraft + jumlah member Discord (cache 30 detik)
+├─ api/status.rs     fungsi Vercel (Rust): ping server Minecraft + jumlah member Discord (cache 30 detik)
+├─ Cargo.toml        daftar library Rust untuk fungsi di folder api/
 ├─ assets/           logo, favicon, dan gambar (sudah dikompres ke .webp)
 ├─ vercel.json       pengaturan Vercel (cache gambar + header keamanan)
 └─ README.md         panduan ini

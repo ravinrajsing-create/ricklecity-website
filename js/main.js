@@ -368,6 +368,18 @@
       fetch("/api/status", { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .catch(fromFallback)
+        .then(function (data) {
+          // Kalau server gagal membaca Discord, ambil langsung dari browser
+          if (data.discord && data.discord.ok) return data;
+          return fetch("https://discord.com/api/v10/invites/" + inviteCode + "?with_counts=true")
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d && d.guild) data.discord = { ok: true, name: d.guild.name,
+                members: d.approximate_member_count || 0, online: d.approximate_presence_count || 0 };
+              return data;
+            })
+            .catch(function () { return data; });
+        })
         .then(function (data) { return whenVisible.then(function () { render(data); }); })
         .catch(function () { /* biarkan tampilan terakhir */ });
     };
