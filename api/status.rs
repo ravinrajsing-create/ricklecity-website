@@ -167,7 +167,10 @@ async fn get_discord(client: &reqwest::Client, code: &str) -> Value {
                 "icon": icon,
             })
         }
-        Err(_) => json!({ "ok": false, "name": null, "members": 0, "online": 0, "icon": null }),
+        Err(e) => json!({
+            "ok": false, "name": null, "members": 0, "online": 0, "icon": null,
+            "error": format!("{:?}", e),
+        }),
     }
 }
 
