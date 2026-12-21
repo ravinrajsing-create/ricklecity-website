@@ -209,13 +209,6 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
-.hero__scroll {
-  display: none;
-  position: absolute; bottom: 24px; left: 50%; translate: -50% 0;
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--line); color: var(--muted);
-  animation: bob 2s ease-in-out infinite;
-}
 @keyframes bob { 50% { transform: translateY(6px); } }
 
 /* ---------- Statistik live ---------- */
