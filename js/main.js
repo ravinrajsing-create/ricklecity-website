@@ -81,16 +81,39 @@
   overlay.addEventListener("click", closeSidebar);
   $$("a", sidebar).forEach(function (a) { a.addEventListener("click", closeSidebar); });
 
-  /* ---------- Navbar: sembunyi saat scroll ke bawah, muncul saat ke atas ---------- */
-  var topbar = $("#topbar"), lastY = window.scrollY, ticking = false;
+  /* ---------- Navbar: makin discroll makin kecil, klik = melebar lagi ---------- */
+  var topbar = $("#topbar"), topInner = $(".topbar__inner"), ticking = false;
+  var SHRINK_DIST = 320;      // jarak scroll (px) sampai navbar paling kecil
+  var expanded = false, expandedAt = 0;
+  function bounce() {
+    topbar.classList.remove("is-bounce"); void topbar.offsetWidth; topbar.classList.add("is-bounce");
+  }
+  function animateWidth() {
+    topbar.classList.add("is-animating");
+    clearTimeout(animateWidth.t);
+    animateWidth.t = setTimeout(function () { topbar.classList.remove("is-animating"); }, 600);
+  }
+  function setP(p) {
+    topbar.style.setProperty("--p", p.toFixed(3));
+    var compact = p > 0.55;
+    if (compact !== topbar.classList.contains("is-compact")) topbar.classList.toggle("is-compact", compact);
+  }
   function onScroll() {
     var y = window.scrollY;
     topbar.classList.toggle("is-solid", y > 20);
-    if (y > lastY && y > 120) topbar.classList.add("is-hidden");
-    else if (y < lastY - 4 || y < 120) topbar.classList.remove("is-hidden");
-    lastY = y;
+    if (expanded && Math.abs(y - expandedAt) > 90) {   // discroll lagi -> mengecil lagi
+      expanded = false; animateWidth(); bounce();
+    }
+    setP(expanded ? 0 : Math.min(1, Math.max(0, y / SHRINK_DIST)));
     ticking = false;
   }
+  topInner.addEventListener("click", function (e) {
+    if (!topbar.classList.contains("is-compact")) return;
+    if (e.target.closest("#sidebarOpen")) return;   // tombol menu tetap membuka sidebar
+    e.preventDefault();
+    expanded = true; expandedAt = window.scrollY;
+    animateWidth(); bounce(); setP(0);
+  });
   window.addEventListener("scroll", function () {
     if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
   }, { passive: true });
@@ -243,6 +266,57 @@
       else { running = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
     }
     document.addEventListener("pointerdown", function (e) { burst(e.clientX, e.clientY); }, { passive: true });
+  }
+
+  /* ---------- Tiket bantuan (dikirim ke /api/ticket -> Discord) ---------- */
+  var tForm = $("#ticketForm");
+  if (tForm) {
+    var tMsg = $("#ticketMsg"), tBtn = $("#ticketSubmit"), tDone = $("#ticketDone");
+    var tInfo = $(".ticket__info"), shownAt = Date.now();
+    var detail = tForm.elements.detail;
+    detail.addEventListener("input", function () { $("#detailCount").textContent = detail.value.length + "/1500"; });
+
+    var showErr = function (html) { tMsg.innerHTML = html; tMsg.hidden = false; };
+    var discordLink = '<a href="' + (SITE.discord || "#") + '" target="_blank" rel="noopener">Discord</a>';
+
+    tForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      tMsg.hidden = true;
+      var bad = null;
+      ["minecraft", "discord", "title", "detail", "proof"].forEach(function (n) {
+        var el = tForm.elements[n], ok = el.checkValidity();
+        el.classList.toggle("is-invalid", !ok);
+        if (!ok && !bad) bad = el;
+      });
+      if (bad) { bad.focus(); showErr("Periksa lagi kolom yang ditandai merah."); return; }
+      if (!tForm.elements.agree.checked) { showErr("Centang pernyataan bahwa kamu sudah membaca rules."); return; }
+
+      var f = tForm.elements;
+      var payload = {
+        category: f.category.value, minecraft: f.minecraft.value.trim(), discord: f.discord.value.trim(),
+        title: f.title.value.trim(), detail: f.detail.value.trim(), proof: f.proof.value.trim(),
+        website: f.website.value, elapsed: Date.now() - shownAt
+      };
+      tBtn.disabled = true; tBtn.textContent = "Mengirim…";
+      fetch("/api/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (d) { d.status = r.status; return d; }); })
+        .then(function (d) {
+          if (d.ok) {
+            $("#ticketId").textContent = d.id;
+            tForm.hidden = true; tInfo.hidden = true; tDone.hidden = false;
+            tDone.scrollIntoView({ behavior: "smooth", block: "center" });
+          } else if (d.status === 503 || d.status === 404) {
+            showErr((d.error || "Tiket online belum aktif.") + " Buka " + discordLink + " untuk membuat tiket.");
+          } else showErr(d.error || "Tiket gagal terkirim. Coba lagi.");
+        })
+        .catch(function () { showErr("Koneksi bermasalah. Coba lagi, atau buat tiket lewat " + discordLink + "."); })
+        .then(function () { tBtn.disabled = false; tBtn.textContent = "Kirim Tiket"; });
+    });
+    tForm.addEventListener("input", function (e) { if (e.target.classList) e.target.classList.remove("is-invalid"); });
+    $("#ticketAgain").addEventListener("click", function () {
+      tForm.reset(); $("#detailCount").textContent = "0/1500"; shownAt = Date.now();
+      tDone.hidden = true; tForm.hidden = false; tInfo.hidden = false;
+    });
   }
 
   /* ---------- Status server (opsional) ---------- */

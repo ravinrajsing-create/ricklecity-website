@@ -1,19 +1,21 @@
 # Website Rickle City Roleplay
 
-Website statis (HTML + CSS + JS biasa) dengan satu fungsi API berbahasa **Rust** untuk server Minecraft roleplay **Rickle City**.
+Website statis (HTML + CSS + JS biasa) dengan render kota Minecraft 3D dan fungsi API berbahasa **Rust** untuk server Minecraft roleplay **Rickle City**.
 Siap di-deploy ke **Vercel** lewat **GitHub**, dengan domain **ricklecity.my.id**.
 
 ## Isi folder
 
 ```
 ricklecity-website/
-├─ index.html        semua isi halaman (hero, tentang, zona, rules, galeri, tim)
+├─ index.html        semua isi halaman (hero, tentang, zona, rules, galeri, tim, tiket)
 ├─ css/style.css     tampilan (warna utama ada di bagian :root paling atas)
 ├─ js/config.js      PENGATURAN: IP server, versi, link Discord   <- paling sering diedit
-├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri
+├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri, form tiket
+├─ js/city3d.js      render kota Minecraft 3D + karakter dari skin (three.js)
 ├─ api/status.rs     fungsi Vercel (Rust): ping server Minecraft + jumlah member Discord (cache 30 detik)
+├─ api/ticket.rs     fungsi Vercel (Rust): terima tiket dari website, kirim ke Discord (webhook)
 ├─ Cargo.toml        daftar library Rust untuk fungsi di folder api/
-├─ assets/           logo, favicon, dan gambar (sudah dikompres ke .webp)
+├─ assets/           logo, logo judul (logo-title.webp), skin karakter (skin.png), gambar galeri
 ├─ vercel.json       pengaturan Vercel (cache gambar + header keamanan)
 └─ README.md         panduan ini
 ```
@@ -27,7 +29,8 @@ ricklecity-website/
 | Tambah / ubah aturan | `index.html` | cari bagian `RULES`, salin satu blok `<details class="rule">...</details>` lalu ganti isinya |
 | Zona (Green / Yellow / Red) | `index.html` | cari bagian `ZONA` |
 | Tambah gambar galeri | `index.html` + `assets/img/` | taruh gambar di `assets/img`, lalu salin satu baris `<figure class="shot">` |
-| Ganti background hero | `css/style.css` | cari `.hero__bg`, ganti nama file gambarnya |
+| Ganti skin karakter di hero | `assets/skin.png` | timpa dengan skin 64x64 baru. Kalau skin model lebar (Steve), ubah `SLIM = false` di `js/city3d.js` |
+| Ganti gambar cadangan hero | `css/style.css` | cari `.hero__bg` (tampil kalau perangkat tidak mendukung 3D) |
 | Ganti warna utama | `css/style.css` | ubah `--accent` di bagian `:root` |
 
 > IP server di `js/config.js` adalah `ricklecity.my.id`. Status di hero ("Online · x pemain") membaca IP itu lewat api.mcsrvstat.us.
@@ -37,6 +40,19 @@ ricklecity-website/
 **Statistik live** (pemain online, kapasitas, member & online Discord) diambil dari `/api/status`, diperbarui tiap 60 detik (`refreshSeconds` di `js/config.js`).
 Server dibaca langsung lewat record SRV `ricklecity.my.id`; Discord dibaca dari kode undangan di link `discord`.
 Kalau link undangan Discord diganti atau kedaluwarsa, ganti juga di `js/config.js` (dan opsional env `DISCORD_INVITE` di Vercel). Pakai undangan **Never expire** supaya angka Discord tidak hilang.
+
+## Tiket bantuan (form di website → Discord)
+
+Form di bagian **Tiket** dikirim ke `/api/ticket`, lalu diteruskan ke channel Discord lewat **webhook**. Cara mengaktifkannya:
+
+1. Di Discord: klik kanan channel tiket (boleh channel **Forum**) → **Edit Channel → Integrations → Webhooks → New Webhook** → **Copy Webhook URL**.
+2. Di Vercel: project `ricklecity` → **Settings → Environment Variables**, tambahkan:
+   - `DISCORD_TICKET_WEBHOOK` = URL webhook tadi (wajib)
+   - `DISCORD_TICKET_FORUM` = `1` kalau channel-nya Forum (tiap tiket jadi post sendiri)
+   - `DISCORD_TICKET_ROLE` = ID role staf yang mau di-ping (opsional)
+3. **Deployments → Redeploy** supaya variabel baru terbaca.
+
+Selama webhook belum diisi, form menampilkan pesan untuk membuat tiket lewat Discord.
 
 Tips gambar: pakai ukuran lebar ±1600px untuk versi besar dan ±720px untuk versi kecil (`-sm.webp`), format `.webp` supaya ringan.
 

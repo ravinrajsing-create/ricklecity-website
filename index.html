@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/mansion-malam.webp">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -54,8 +54,9 @@
       <a href="#zona">Zona</a>
       <a href="#rules">Rules</a>
       <a href="#galeri">Galeri</a>
+      <a href="#tiket">Tiket</a>
     </nav>
-    <a class="btn btn-discord btn-sm" data-discord href="https://discord.gg/mXku54HCy" target="_blank" rel="noopener">
+    <a class="btn btn-discord btn-sm topbar__discord" data-discord href="https://discord.gg/mXku54HCy" target="_blank" rel="noopener">
       <svg><use href="#i-discord"/></svg><span>Discord</span>
     </a>
   </div>
@@ -79,6 +80,7 @@
     <a href="#gabung">Cara Bergabung</a>
     <a href="#galeri">Galeri</a>
     <a href="#tim">Tim</a>
+    <a href="#tiket">Tiket Bantuan</a>
 
     <p class="sidebar__label">Peraturan</p>
     <a href="#zona"><i class="dot dot--green"></i>Zona Kota</a>
@@ -104,9 +106,14 @@
   <!-- ================= HERO ================= -->
   <section class="hero" id="beranda">
     <div class="hero__bg" aria-hidden="true"></div>
+    <!-- Render kota Minecraft 3D (js/city3d.js). Kalau gagal, gambar latar di atas tetap tampil. -->
+    <canvas class="hero__city" id="city3d" aria-hidden="true"></canvas>
     <div class="hero__content">
       <span class="pill"><span class="pill__dot" id="statusDot"></span><span id="statusText">Minecraft Java <span data-version>1.21.8</span></span></span>
-      <h1 class="hero__title">Rickle <span>City</span></h1>
+      <h1 class="hero__title">
+        <img class="hero__logo" src="assets/logo-title.webp" width="1396" height="270"
+             alt="Rickle City Roleplay" draggable="false">
+      </h1>
       <p class="hero__sub">Server roleplay Minecraft Indonesia. Jadi polisi, tenaga medis, anggota mafia, atau warga biasa yang mencari nafkah. Satu kota, banyak cerita.</p>
 
       <div class="ip-box">
@@ -575,6 +582,69 @@
     </div>
   </section>
 
+  <!-- ================= TIKET ================= -->
+  <!-- Form dikirim ke /api/ticket (Rust) lalu diteruskan ke channel tiket di Discord. -->
+  <section class="section" id="tiket">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">Tiket Bantuan</p>
+        <h2>Butuh bantuan staf?</h2>
+        <p class="lead">Laporkan pemain, ajukan banding, atau laporkan bug. Tiketmu langsung masuk ke staf di Discord, dan balasannya juga lewat Discord.</p>
+      </header>
+
+      <div class="ticket">
+        <form class="ticket__form" id="ticketForm" novalidate>
+          <fieldset class="ticket__cats">
+            <legend>Kategori</legend>
+            <label class="cat cat--red"><input type="radio" name="category" value="lapor" checked><span><b>Lapor Pemain</b><small>RDM, cheat, toxic, dll.</small></span></label>
+            <label class="cat cat--yellow"><input type="radio" name="category" value="banding"><span><b>Banding Hukuman</b><small>Merasa hukuman tidak adil</small></span></label>
+            <label class="cat cat--blue"><input type="radio" name="category" value="bug"><span><b>Lapor Bug</b><small>Error, glitch, item hilang</small></span></label>
+            <label class="cat cat--green"><input type="radio" name="category" value="lainnya"><span><b>Bantuan / Lainnya</b><small>Pertanyaan umum</small></span></label>
+          </fieldset>
+
+          <div class="field-row">
+            <label class="field"><span>Nama Minecraft</span>
+              <input name="minecraft" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" placeholder="mis. Steve_123" autocomplete="off"></label>
+            <label class="field"><span>Username Discord</span>
+              <input name="discord" required minlength="2" maxlength="40" placeholder="mis. steve123" autocomplete="off"></label>
+          </div>
+          <label class="field"><span>Judul</span>
+            <input name="title" required minlength="5" maxlength="80" placeholder="Ringkas masalahnya dalam satu kalimat"></label>
+          <label class="field"><span>Detail <small id="detailCount">0/1500</small></span>
+            <textarea name="detail" required minlength="20" maxlength="1500" rows="6" placeholder="Ceritakan kronologinya: kapan, di mana, siapa yang terlibat."></textarea></label>
+          <label class="field"><span>Link bukti <small>(opsional: screenshot/video)</small></span>
+            <input name="proof" type="url" maxlength="300" placeholder="https://..."></label>
+          <!-- kolom jebakan bot, jangan diisi -->
+          <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+
+          <label class="check"><input type="checkbox" name="agree" required>
+            <span>Saya sudah membaca rules dan data yang saya kirim benar.</span></label>
+
+          <p class="ticket__msg" id="ticketMsg" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" id="ticketSubmit" type="submit">Kirim Tiket</button>
+        </form>
+
+        <aside class="ticket__info">
+          <h3>Sebelum kirim tiket</h3>
+          <ol>
+            <li>Pastikan kamu sudah <b>join Discord</b>, karena staf membalas lewat Discord.</li>
+            <li>Sertakan <b>bukti</b> (screenshot/video) untuk laporan pemain dan banding.</li>
+            <li>Satu masalah untuk satu tiket. Jangan kirim tiket yang sama berulang kali.</li>
+            <li>Tiket berisi kata kasar atau palsu bisa kena sanksi.</li>
+          </ol>
+          <a class="btn btn-discord btn-block" data-discord href="https://discord.gg/mXku54HCy" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg>Buka Discord</a>
+        </aside>
+
+        <div class="ticket__done" id="ticketDone" hidden>
+          <div class="ticket__check"><svg><use href="#i-check"/></svg></div>
+          <h3>Tiket terkirim!</h3>
+          <p>Nomor tiketmu <b id="ticketId">RC-000000</b>. Simpan nomornya, dan pantau Discord untuk balasan staf.</p>
+          <button class="btn btn-ghost" id="ticketAgain" type="button">Kirim tiket lain</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= CTA ================= -->
   <section class="cta">
     <div class="container cta__inner">
@@ -604,7 +674,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=5"></script>
-<script src="js/main.js?v=5"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
+<script type="module" src="js/city3d.js?v=7"></script>
 </body>
 </html>
