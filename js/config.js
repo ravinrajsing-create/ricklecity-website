@@ -12,7 +12,10 @@ window.SITE = {
   // Link undangan Discord
   discord: "https://discord.gg/mXku54HCy",
 
-  // true = tampilkan status online/jumlah pemain (memakai api.mcsrvstat.us)
-  // false = sembunyikan status
-  showStatus: true
+  // true = tampilkan status server & data Discord (diambil dari /api/status)
+  // false = sembunyikan
+  showStatus: true,
+
+  // Seberapa sering data diperbarui otomatis (detik)
+  refreshSeconds: 60
 };

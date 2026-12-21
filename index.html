@@ -127,6 +127,36 @@
     <a class="hero__scroll" href="#tentang" aria-label="Gulir ke bawah"><svg><use href="#i-chev"/></svg></a>
   </section>
 
+  <!-- ================= STATISTIK LIVE (diisi otomatis oleh js/main.js dari /api/status) ================= -->
+  <section class="stats" id="statistik" aria-label="Statistik live">
+    <div class="container">
+      <div class="stats__grid">
+        <div class="stat">
+          <span class="stat__label"><i class="dot" id="mcDot"></i>Server Minecraft</span>
+          <b class="stat__value" id="mcPlayers">–</b>
+          <small class="stat__sub" id="mcSub">memuat…</small>
+        </div>
+        <div class="stat">
+          <span class="stat__label">Kapasitas</span>
+          <b class="stat__value" id="mcMax">–</b>
+          <div class="stat__bar"><span id="mcBar"></span></div>
+        </div>
+        <div class="stat stat--discord">
+          <span class="stat__label"><svg><use href="#i-discord"/></svg>Member Discord</span>
+          <b class="stat__value" id="dcMembers">–</b>
+          <small class="stat__sub" id="dcName">memuat…</small>
+        </div>
+        <div class="stat stat--discord">
+          <span class="stat__label"><i class="dot dot--green"></i>Online di Discord</span>
+          <b class="stat__value" id="dcOnline">–</b>
+          <small class="stat__sub">sedang aktif</small>
+        </div>
+      </div>
+      <div class="stats__names" id="mcNames" hidden></div>
+      <p class="stats__updated" id="statsUpdated"></p>
+    </div>
+  </section>
+
   <!-- ================= TENTANG ================= -->
   <section class="section" id="tentang">
     <div class="container">

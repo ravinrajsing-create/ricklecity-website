@@ -246,20 +246,87 @@
   }
 
   /* ---------- Status server (opsional) ---------- */
-  if (SITE.showStatus && SITE.ip && window.fetch) {
-    var dot = $("#statusDot"), txt = $("#statusText"), ver = SITE.version || "";
-    fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(SITE.ip))
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && d.online) {
-          dot.classList.add("is-online");
-          var p = d.players || {};
-          txt.textContent = "Online · " + (p.online || 0) + "/" + (p.max || 0) + " pemain · Java " + ver;
-        } else {
-          dot.classList.add("is-offline");
-          txt.textContent = "Server offline · Java " + ver;
-        }
-      })
-      .catch(function () { /* biarkan teks default */ });
+  /* Data diambil dari /api/status (fungsi Vercel di folder api/) yang langsung
+     ping server Minecraft utama dan membaca jumlah member Discord.
+     Kalau /api belum tersedia (mis. dibuka lokal), pakai cadangan publik. */
+  var statsSection = $("#statistik");
+  if (!SITE.showStatus || !window.fetch) {
+    if (statsSection) statsSection.hidden = true;
+  } else {
+    var fmt = function (n) { return Number(n || 0).toLocaleString("id-ID"); };
+    var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    var inviteCode = (SITE.discord || "").split("/").pop();
+
+    var fromFallback = function () {
+      return Promise.all([
+        fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(SITE.ip)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
+        fetch("https://discord.com/api/v10/invites/" + inviteCode + "?with_counts=true").then(function (r) { return r.json(); }).catch(function () { return {}; })
+      ]).then(function (a) {
+        var m = a[0] || {}, d = a[1] || {}, p = m.players || {};
+        return {
+          server: { online: !!m.online, players: p.online || 0, max: p.max || 0,
+            names: (p.list || []).map(function (x) { return x.name; }), version: m.version || null },
+          discord: { ok: !!d.guild, name: d.guild && d.guild.name, members: d.approximate_member_count || 0,
+            online: d.approximate_presence_count || 0 }
+        };
+      });
+    };
+
+    var render = function (data) {
+      var s = data.server || {}, d = data.discord || {}, ver = SITE.version || "";
+      var dot = $("#statusDot"), mcDot = $("#mcDot");
+      [dot, mcDot].forEach(function (el) { el.classList.remove("is-online", "is-offline", "dot--green", "dot--red"); });
+      if (s.online) {
+        dot.classList.add("is-online"); mcDot.classList.add("dot--green");
+        setText("statusText", "Online · " + fmt(s.players) + "/" + fmt(s.max) + " pemain · Java " + ver);
+        setText("mcPlayers", fmt(s.players));
+        setText("mcSub", "pemain sedang bermain");
+        setText("mcMax", fmt(s.max) + " slot");
+        $("#mcBar").style.width = (s.max ? Math.min(100, (s.players / s.max) * 100) : 0) + "%";
+      } else {
+        dot.classList.add("is-offline"); mcDot.classList.add("dot--red");
+        setText("statusText", "Server offline · Java " + ver);
+        setText("mcPlayers", "Offline");
+        setText("mcSub", "server sedang tidak aktif");
+        setText("mcMax", "–");
+        $("#mcBar").style.width = "0%";
+      }
+      var names = $("#mcNames");
+      if (s.online && s.names && s.names.length) {
+        names.innerHTML = "";
+        var lbl = document.createElement("span"); lbl.className = "stats__names-label"; lbl.textContent = "Sedang online:";
+        names.appendChild(lbl);
+        s.names.forEach(function (n) {
+          var chip = document.createElement("span"); chip.className = "chip";
+          var img = document.createElement("img");
+          img.src = "https://mc-heads.net/avatar/" + encodeURIComponent(n) + "/24"; img.alt = ""; img.width = 20; img.height = 20; img.loading = "lazy";
+          chip.appendChild(img); chip.appendChild(document.createTextNode(n));
+          names.appendChild(chip);
+        });
+        names.hidden = false;
+      } else names.hidden = true;
+
+      if (d.ok) {
+        setText("dcMembers", fmt(d.members));
+        setText("dcName", d.name ? "di server " + d.name : "member");
+        setText("dcOnline", fmt(d.online));
+      } else {
+        setText("dcMembers", "–"); setText("dcName", "data belum tersedia"); setText("dcOnline", "–");
+      }
+      var now = new Date();
+      setText("statsUpdated", "Diperbarui otomatis · terakhir " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
+    };
+
+    var load = function () {
+      fetch("/api/status", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .catch(fromFallback)
+        .then(render)
+        .catch(function () { /* biarkan tampilan terakhir */ });
+    };
+    load();
+    var every = Math.max(30, SITE.refreshSeconds || 60) * 1000;
+    setInterval(function () { if (!document.hidden) load(); }, every);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   }
 })();

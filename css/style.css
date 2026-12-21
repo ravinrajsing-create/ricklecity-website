@@ -210,12 +210,38 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
 .hero__scroll {
+  display: none;
   position: absolute; bottom: 24px; left: 50%; translate: -50% 0;
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid var(--line); color: var(--muted);
   animation: bob 2s ease-in-out infinite;
 }
 @keyframes bob { 50% { transform: translateY(6px); } }
+
+/* ---------- Statistik live ---------- */
+.stats { position: relative; z-index: 2; margin-top: -70px; padding-bottom: 10px; }
+.stats__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat {
+  display: grid; gap: 4px; padding: 18px 20px; border-radius: var(--radius);
+  background: rgba(20, 28, 49, .85); border: 1px solid var(--line); backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .7);
+}
+.stat--discord { border-color: rgba(88, 101, 242, .35); }
+.stat__label { display: flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+.stat--discord .stat__label svg { color: #8b93f8; }
+.stat__value { font-size: 1.9rem; font-weight: 800; line-height: 1.15; letter-spacing: -.5px; }
+.stat__sub { color: var(--muted); font-size: .84rem; }
+.stat__bar { height: 6px; margin-top: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.stat__bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width .8s var(--ease); }
+.dot--red { background: var(--red); box-shadow: 0 0 0 3px rgba(239, 68, 68, .2); }
+#mcDot { background: var(--muted); }
+#mcDot.dot--green { background: var(--green); }
+#mcDot.dot--red { background: var(--red); }
+.stats__names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.stats__names-label { color: var(--muted); font-size: .85rem; font-weight: 600; margin-right: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .85rem; font-weight: 600; }
+.chip img { border-radius: 5px; image-rendering: pixelated; }
+.stats__updated { margin: 10px 0 0; color: var(--muted); font-size: .78rem; text-align: right; }
 
 /* ---------- Section umum ---------- */
 .section { padding: 90px 0; }
@@ -430,6 +456,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .topbar__inner .btn-discord { margin-left: auto; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .ladder { grid-template-columns: repeat(2, 1fr); }
+  .stats__grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {
   .topbar { padding: 8px; }
@@ -440,6 +467,11 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   .ip-box__btn { width: 100%; justify-content: center; }
   .hero__actions .btn { flex: 1 1 100%; }
   .gallery { grid-template-columns: 1fr; }
+  .stats { margin-top: -50px; }
+  .stats__grid { gap: 10px; }
+  .stat { padding: 14px; }
+  .stat__value { font-size: 1.5rem; }
+  .stats__updated { text-align: left; }
   .shot--wide { grid-column: auto; grid-row: auto; }
   .search { max-width: none; }
   .tabs { width: 100%; scrollbar-width: none; }
