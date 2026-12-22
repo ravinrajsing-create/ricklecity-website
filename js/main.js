@@ -268,7 +268,7 @@
     document.addEventListener("pointerdown", function (e) { burst(e.clientX, e.clientY); }, { passive: true });
   }
 
-  /* ---------- Tiket bantuan (dikirim ke /api/ticket -> Discord) ---------- */
+  /* ---------- Tiket bantuan (disimpan lewat /api/panel, chat-nya di /tiket) ---------- */
   var tForm = $("#ticketForm");
   if (tForm) {
     var tMsg = $("#ticketMsg"), tBtn = $("#ticketSubmit"), tDone = $("#ticketDone");
@@ -293,19 +293,24 @@
 
       var f = tForm.elements;
       var payload = {
-        category: f.category.value, minecraft: f.minecraft.value.trim(), discord: f.discord.value.trim(),
+        op: "ticket.new", category: f.category.value, minecraft: f.minecraft.value.trim(), discord: f.discord.value.trim(),
         title: f.title.value.trim(), detail: f.detail.value.trim(), proof: f.proof.value.trim(),
         website: f.website.value, elapsed: Date.now() - shownAt
       };
       tBtn.disabled = true; tBtn.textContent = "Mengirim…";
-      fetch("/api/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+      fetch("/api/panel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (d) { d.status = r.status; return d; }); })
         .then(function (d) {
-          if (d.ok) {
-            $("#ticketId").textContent = d.id;
+          if (d.id && d.key) {
+            var saved = [];
+            try { saved = JSON.parse(localStorage.getItem("rk_tickets")) || []; } catch (e) { /* kosong */ }
+            saved.unshift({ id: d.id, key: d.key, title: payload.title, at: Date.now() });
+            localStorage.setItem("rk_tickets", JSON.stringify(saved.slice(0, 30)));
+            $("#ticketId").textContent = "#" + d.id;
+            $("#ticketOpen").href = "/tiket#" + d.id + "." + d.key;
             tForm.hidden = true; tInfo.hidden = true; tDone.hidden = false;
             tDone.scrollIntoView({ behavior: "smooth", block: "center" });
-          } else if (d.status === 503 || d.status === 404) {
+          } else if (d.status >= 500 || d.status === 404) {
             showErr((d.error || "Tiket online belum aktif.") + " Buka " + discordLink + " untuk membuat tiket.");
           } else showErr(d.error || "Tiket gagal terkirim. Coba lagi.");
         })
@@ -329,7 +334,7 @@
   } else {
     var fmt = function (n) { return Number(n || 0).toLocaleString("id-ID"); };
     var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
-    var inviteCode = (SITE.discord || "").split("/").pop();
+    var inviteCode = function () { return (SITE.discord || "").split("/").pop(); };
 
     /* Animasi angka naik (count-up) dari angka sebelumnya (awal = 0) ke angka baru */
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -381,7 +386,7 @@
     var fromFallback = function () {
       return Promise.all([
         fetch("https://api.mcsrvstat.us/3/" + encodeURIComponent(SITE.ip)).then(function (r) { return r.json(); }).catch(function () { return {}; }),
-        fetch("https://discord.com/api/v10/invites/" + inviteCode + "?with_counts=true").then(function (r) { return r.json(); }).catch(function () { return {}; })
+        fetch("https://discord.com/api/v10/invites/" + inviteCode() + "?with_counts=true").then(function (r) { return r.json(); }).catch(function () { return {}; })
       ]).then(function (a) {
         var m = a[0] || {}, d = a[1] || {}, p = m.players || {};
         return {
@@ -445,13 +450,13 @@
     };
 
     var load = function () {
-      fetch("/api/status", { cache: "no-store" })
+      fetch("/api/status?invite=" + encodeURIComponent(inviteCode()), { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .catch(fromFallback)
         .then(function (data) {
           // Kalau server gagal membaca Discord, ambil langsung dari browser
           if (data.discord && data.discord.ok) return data;
-          return fetch("https://discord.com/api/v10/invites/" + inviteCode + "?with_counts=true")
+          return fetch("https://discord.com/api/v10/invites/" + inviteCode() + "?with_counts=true")
             .then(function (r) { return r.json(); })
             .then(function (d) {
               if (d && d.guild) data.discord = { ok: true, name: d.guild.name,

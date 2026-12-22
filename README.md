@@ -13,7 +13,10 @@ ricklecity-website/
 ├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri, form tiket
 ├─ js/hero.js        layar pembuka + karakter hero dari skin (CSS 3D, tanpa library)
 ├─ api/status.rs     fungsi Vercel (Rust): ping server Minecraft + jumlah member Discord (cache 30 detik)
-├─ api/ticket.rs     fungsi Vercel (Rust): terima tiket dari website, kirim ke Discord (webhook)
+├─ api/panel.rs      fungsi Vercel (Rust): dashboard staf, tiket chat, isi web
+├─ src/lib.rs        logika dashboard + tes otomatis
+├─ panel.html        dashboard staf (/panel)
+├─ tiket.html        chat tiket untuk pemain (/tiket)
 ├─ Cargo.toml        daftar library Rust untuk fungsi di folder api/
 ├─ assets/           logo, logo judul (logo-title.webp), skin karakter (skin.png), gambar galeri
 ├─ vercel.json       pengaturan Vercel (cache gambar + header keamanan)
@@ -42,18 +45,15 @@ ricklecity-website/
 Server dibaca langsung lewat record SRV `ricklecity.my.id`; Discord dibaca dari kode undangan di link `discord`.
 Kalau link undangan Discord diganti atau kedaluwarsa, ganti juga di `js/config.js` (dan opsional env `DISCORD_INVITE` di Vercel). Pakai undangan **Never expire** supaya angka Discord tidak hilang.
 
-## Tiket bantuan (form di website → Discord)
+## Dashboard staf dan tiket
 
-Form di bagian **Tiket** dikirim ke `/api/ticket`, lalu diteruskan ke channel Discord lewat **webhook**. Cara mengaktifkannya:
+- **Dashboard:** `ricklecity.my.id/panel`. Admin bisa menjawab tiket dan mengedit web. Dev juga bisa mengelola akun, menghapus tiket, melihat riwayat, dan mengunduh backup.
+- **Edit web dari dashboard** menggantikan teks di `index.html`. Bagian yang sudah diedit di dashboard tidak ikut berubah kalau `index.html` diubah, sampai kamu klik **Kembalikan ke bawaan**.
+- **Akun baru / lupa password:** dev membuat link di menu Akun. Link berlaku 48 jam dan sekali pakai.
+- **Tiket:** form di halaman utama membuat tiket, lalu pemain mendapat link chat pribadi `/tiket#nomor.kunci`. Tiket baru dan balasan pemain juga muncul di Discord.
+- **Database:** Redis di Vercel (tab Storage). Paket gratis 30 MB, jadi unduh backup secara berkala dari menu Riwayat.
 
-1. Di Discord: klik kanan channel tiket (boleh channel **Forum**) → **Edit Channel → Integrations → Webhooks → New Webhook** → **Copy Webhook URL**.
-2. Di Vercel: project `ricklecity` → **Settings → Environment Variables**, tambahkan:
-   - `DISCORD_TICKET_WEBHOOK` = URL webhook tadi (wajib)
-   - `DISCORD_TICKET_FORUM` = `1` kalau channel-nya Forum (tiap tiket jadi post sendiri)
-   - `DISCORD_TICKET_ROLE` = ID role staf yang mau di-ping (opsional)
-3. **Deployments → Redeploy** supaya variabel baru terbaca.
-
-Selama webhook belum diisi, form menampilkan pesan untuk membuat tiket lewat Discord.
+Environment Variables di Vercel: `REDIS_URL` (otomatis dari Storage), `DISCORD_TICKET_WEBHOOK` (notifikasi Discord), `PANEL_SETUP_HASH` (hanya dipakai untuk membuat akun dev pertama).
 
 Tips gambar: pakai ukuran lebar ±1600px untuk versi besar dan ±720px untuk versi kecil (`-sm.webp`), format `.webp` supaya ringan.
 

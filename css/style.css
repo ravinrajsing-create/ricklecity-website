@@ -287,6 +287,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 @keyframes bob { 50% { transform: translateY(6px); } }
 
+/* Pengumuman dari dashboard */
+.notice { margin: 0; max-width: 620px; padding: 10px 18px; border-radius: 12px; background: rgba(120, 83, 8, .82); border: 1px solid rgba(234, 179, 8, .5); color: #fff3cd; font-weight: 600; font-size: .95rem; white-space: pre-line; overflow-wrap: anywhere; }
+.mytickets { color: var(--accent-2); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- Statistik live ---------- */
 .stats { position: relative; z-index: 2; margin-top: -70px; padding-bottom: 10px; }
 .stats__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -563,6 +567,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 .footer { padding: 30px 0 40px; border-top: 1px solid var(--line); }
 .footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.footer p a { text-decoration: underline; text-underline-offset: 3px; }
 .footer p { margin: 0; color: var(--muted); font-size: .85rem; }
 
 .toast {

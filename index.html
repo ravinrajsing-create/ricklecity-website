@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="assets/rk.webp">
   <link rel="preload" as="image" href="assets/img/kota-wide.webp" media="(min-aspect-ratio: 9/10)">
   <link rel="preload" as="image" href="assets/img/kota-tall.webp" media="(max-aspect-ratio: 899/1000)">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -125,6 +125,8 @@
       </div>
     </div>
     <div class="hero__content">
+      <!-- pengumuman, diisi dari dashboard -->
+      <p class="notice" id="notice" role="status" hidden></p>
       <span class="pill"><span class="pill__dot" id="statusDot"></span><span id="statusText">Minecraft Java <span data-version>1.21.8</span></span></span>
       <h1 class="hero__title">
         <img class="hero__logo" src="assets/logo-title.webp?v=8" width="1338" height="247"
@@ -231,7 +233,7 @@
         <h2>Empat langkah sampai kamu masuk kota</h2>
       </header>
       <ol class="steps">
-        <li><b>Gabung Discord</b><span>Semua info, pengumuman, dan tiket bantuan ada di Discord.</span></li>
+        <li><b>Gabung Discord</b><span>Semua info dan pengumuman ada di Discord.</span></li>
         <li><b>Baca Rules</b><span>Pahami aturan roleplay dan zona kota di halaman ini.</span></li>
         <li><b>Buka Minecraft Java <span data-version>1.21.8</span></b><span>Multiplayer → Add Server → tempel IP <code data-ip>ricklecity.my.id</code>.</span></li>
         <li><b>Buat karakter</b><span>Pakai nama karakter yang realistis, lalu mulai cerita kamu.</span></li>
@@ -599,13 +601,14 @@
   </section>
 
   <!-- ================= TIKET ================= -->
-  <!-- Form dikirim ke /api/ticket (Rust) lalu diteruskan ke channel tiket di Discord. -->
+  <!-- Form dikirim ke /api/panel (Rust). Chat pemain di /tiket, dijawab staf di /panel. -->
   <section class="section" id="tiket">
     <div class="container">
       <header class="section__head">
         <p class="eyebrow">Tiket Bantuan</p>
         <h2>Butuh bantuan staf?</h2>
-        <p class="lead">Laporkan pemain, ajukan banding, atau laporkan bug. Tiketmu langsung masuk ke staf di Discord, dan balasannya juga lewat Discord.</p>
+        <p class="lead">Laporkan pemain, ajukan banding, atau laporkan bug. Staf membalas langsung di website, dan kamu bisa ikut membalas dari halaman tiketmu.</p>
+        <p><a class="mytickets" href="/tiket">Lihat tiket saya</a></p>
       </header>
 
       <div class="ticket">
@@ -643,7 +646,7 @@
         <aside class="ticket__info">
           <h3>Sebelum kirim tiket</h3>
           <ol>
-            <li>Pastikan kamu sudah <b>join Discord</b>, karena staf membalas lewat Discord.</li>
+            <li>Setelah terkirim, <b>simpan link tiketmu</b>. Balasan staf muncul di sana.</li>
             <li>Sertakan <b>bukti</b> (screenshot/video) untuk laporan pemain dan banding.</li>
             <li>Satu masalah untuk satu tiket. Jangan kirim tiket yang sama berulang kali.</li>
             <li>Tiket berisi kata kasar atau palsu bisa kena sanksi.</li>
@@ -654,7 +657,8 @@
         <div class="ticket__done" id="ticketDone" hidden>
           <div class="ticket__check"><svg><use href="#i-check"/></svg></div>
           <h3>Tiket terkirim!</h3>
-          <p>Nomor tiketmu <b id="ticketId">RC-000000</b>. Simpan nomornya, dan pantau Discord untuk balasan staf.</p>
+          <p>Nomor tiketmu <b id="ticketId">#0</b>. Balasan staf muncul di halaman tiket, jadi simpan link-nya.</p>
+          <a class="btn btn-primary" id="ticketOpen" href="/tiket">Buka tiket</a>
           <button class="btn btn-ghost" id="ticketAgain" type="button">Kirim tiket lain</button>
         </div>
       </div>
@@ -676,7 +680,7 @@
 <footer class="footer">
   <div class="container footer__inner">
     <a class="brand" href="#beranda"><img src="assets/rk.webp" alt="" width="28" height="28"><span>Rickle<b>City</b></span></a>
-    <p>&copy; <span id="year">2026</span> Rickle City Roleplay. Bukan produk resmi Minecraft, tidak berafiliasi dengan Mojang atau Microsoft.</p>
+    <p>&copy; <span id="year">2026</span> Rickle City Roleplay. Bukan produk resmi Minecraft, tidak berafiliasi dengan Mojang atau Microsoft. <a href="/panel">Login staf</a></p>
   </div>
 </footer>
 
@@ -692,6 +696,7 @@
 
 <script src="js/hero.js?v=11"></script>
 <script src="js/config.js?v=11"></script>
-<script src="js/main.js?v=12"></script>
+<script src="js/content.js?v=1"></script>
+<script src="js/main.js?v=13"></script>
 </body>
 </html>

@@ -176,9 +176,14 @@ async fn get_discord(client: &reqwest::Client, code: &str) -> Value {
 
 /* ---------- Handler ---------- */
 
-async fn handler(_req: Request, _state: AppState) -> Result<Response<ResponseBody>, Error> {
+async fn handler(req: Request, _state: AppState) -> Result<Response<ResponseBody>, Error> {
     let host = std::env::var("MC_HOST").unwrap_or_else(|_| MC_HOST_DEFAULT.to_string());
-    let code = std::env::var("DISCORD_INVITE").unwrap_or_else(|_| DISCORD_INVITE_DEFAULT.to_string());
+    // ?invite=KODE dikirim halaman web, supaya link Discord yang diganti di dashboard ikut terbaca
+    let asked = req.uri().query().unwrap_or("").split('&').find_map(|p| p.strip_prefix("invite=")).map(String::from);
+    let code = asked
+        .filter(|c| (2..=32).contains(&c.len()) && c.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'))
+        .or_else(|| std::env::var("DISCORD_INVITE").ok())
+        .unwrap_or_else(|| DISCORD_INVITE_DEFAULT.to_string());
 
     let client = reqwest::Client::builder()
         .user_agent("RickleCityWebsite (status)")
