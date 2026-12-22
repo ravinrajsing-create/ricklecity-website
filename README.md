@@ -1,6 +1,6 @@
 # Website Rickle City Roleplay
 
-Website statis (HTML + CSS + JS biasa) dengan render kota Minecraft 3D dan fungsi API berbahasa **Rust** untuk server Minecraft roleplay **Rickle City**.
+Website statis (HTML + CSS + JS biasa) dengan hero kota Minecraft dan fungsi API berbahasa **Rust** untuk server Minecraft roleplay **Rickle City**.
 Siap di-deploy ke **Vercel** lewat **GitHub**, dengan domain **ricklecity.my.id**.
 
 ## Isi folder
@@ -11,7 +11,7 @@ ricklecity-website/
 ├─ css/style.css     tampilan (warna utama ada di bagian :root paling atas)
 ├─ js/config.js      PENGATURAN: IP server, versi, link Discord   <- paling sering diedit
 ├─ js/main.js        sidebar, navbar, salin IP, tab rules, pencarian, galeri, form tiket
-├─ js/city3d.js      render kota Minecraft 3D + karakter dari skin (three.js)
+├─ js/hero.js        layar pembuka + karakter hero dari skin (CSS 3D, tanpa library)
 ├─ api/status.rs     fungsi Vercel (Rust): ping server Minecraft + jumlah member Discord (cache 30 detik)
 ├─ api/ticket.rs     fungsi Vercel (Rust): terima tiket dari website, kirim ke Discord (webhook)
 ├─ Cargo.toml        daftar library Rust untuk fungsi di folder api/
@@ -29,8 +29,9 @@ ricklecity-website/
 | Tambah / ubah aturan | `index.html` | cari bagian `RULES`, salin satu blok `<details class="rule">...</details>` lalu ganti isinya |
 | Zona (Green / Yellow / Red) | `index.html` | cari bagian `ZONA` |
 | Tambah gambar galeri | `index.html` + `assets/img/` | taruh gambar di `assets/img`, lalu salin satu baris `<figure class="shot">` |
-| Ganti skin karakter di hero | `assets/skin.png` | timpa dengan skin 64x64 baru. Kalau skin model lebar (Steve), ubah `SLIM = false` di `js/city3d.js` |
-| Ganti gambar cadangan hero | `css/style.css` | cari `.hero__bg` (tampil kalau perangkat tidak mendukung 3D) |
+| Ganti skin karakter di hero | `assets/skin.png` | timpa dengan skin 64x64 baru. Kalau skin model lebar (Steve), ubah `SLIM = false` di `js/hero.js` |
+| Ganti gambar kota di hero | `assets/img/` | timpa `kota-wide.webp` (1920x1080) dan `kota-tall.webp` (900x1600, untuk HP) |
+| Ganti logo RK | `assets/` | timpa `rk.webp` (navbar + layar pembuka) dan `favicon.png` |
 | Ganti warna utama | `css/style.css` | ubah `--accent` di bagian `:root` |
 
 > IP server di `js/config.js` adalah `ricklecity.my.id`. Status di hero ("Online · x pemain") membaca IP itu lewat api.mcsrvstat.us.

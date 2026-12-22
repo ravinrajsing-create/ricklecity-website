@@ -179,23 +179,66 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   display: grid; place-items: center; text-align: center;
   padding: 120px 20px 90px; overflow: hidden; isolation: isolate;
 }
-.hero__city {
-  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; display: block;
-  opacity: 0; transition: opacity 1.2s ease;
+/* Kota (gambar) + karakter. --sh = tinggi gambar supaya selalu menutup hero; karakter menempel pada koordinat gambar */
+.hero__city { position: absolute; inset: 0; z-index: -2; overflow: hidden; container-type: size; background: #070b1a; }
+.scene {
+  --ar: 1.77778; --unit: .01342;
+  --sh: max(100cqh, 100cqw / var(--ar));
+  position: absolute; bottom: 0; left: 50%; height: var(--sh); width: calc(var(--sh) * var(--ar)); transform: translateX(-50%);
 }
-.hero__city.is-ready { opacity: 1; }
-.hero__bg {
-  position: absolute; inset: -4%; z-index: -3;
-  background: url("../assets/img/mansion-malam.webp") center 40% / cover no-repeat;
-  animation: heroZoom 22s ease-in-out infinite alternate;
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.mc {
+  position: absolute; left: 75.6%; top: 91.2%; width: 0; height: 0;
+  font-size: calc(var(--sh) * var(--unit));   /* 1em = 1 pixel skin */
+  perspective: 99em; perspective-origin: -32em -24em;
 }
+.mc b, .mc i { position: absolute; display: block; transform-style: preserve-3d; }
+.mc i { background-size: 64em 64em; image-rendering: pixelated; }
+.mc__root { transform: rotateY(-17deg); }
+.mc__head { transform: rotateY(-4deg); transition: transform .25s ease-out; }
+.mc__armr { animation: mcWave 9s ease-in-out infinite; }
+.mc__arml { animation: mcSway 4s ease-in-out infinite; }
+@keyframes mcSway { 0%, 100% { transform: rotateZ(-3deg); } 50% { transform: rotateZ(-5.5deg); } }
+@keyframes mcWave {
+  0%, 26%, 100% { transform: rotateX(0) rotateZ(3deg); }
+  6% { transform: rotateX(150deg) rotateZ(-14deg); }
+  10% { transform: rotateX(152deg) rotateZ(16deg); }
+  14% { transform: rotateX(152deg) rotateZ(-14deg); }
+  18% { transform: rotateX(150deg) rotateZ(14deg); }
+}
+@media (max-aspect-ratio: 899/1000) {
+  .scene { --ar: .5625; --unit: .00885; }
+  .mc { left: 65.4%; top: 97.6%; perspective: 109em; perspective-origin: -8em -21em; }
+}
+
+/* ---------- Layar pembuka ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-content: center; justify-items: center; gap: 26px;
+  background: radial-gradient(circle at 50% 42%, #14224a, #070b18 62%);
+  animation: splashOut .5s ease 4s forwards;   /* cadangan kalau JavaScript gagal */
+}
+.splash.is-done { animation: splashOut .5s ease forwards; pointer-events: none; }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+.splash__logo { position: relative; width: min(190px, 46vw); animation: splashIn .7s var(--ease) both; }
+.splash__logo img { width: 100%; height: auto; }
+.splash__logo::after {   /* kilau yang menyapu, dipotong mengikuti bentuk logo */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+  -webkit-mask: url("../assets/rk.webp") center / contain no-repeat; mask: url("../assets/rk.webp") center / contain no-repeat;
+  animation: splashShine 1s ease-in-out .35s both;
+}
+@keyframes splashIn { from { opacity: 0; transform: scale(.82); } }
+@keyframes splashShine { to { background-position: -40% 0; } }
+.splash__bar { width: 150px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(148, 163, 184, .2); }
+.splash__bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #a5dcff); transform-origin: left; animation: splashLoad 1.2s var(--ease) both; }
+@keyframes splashLoad { from { transform: scaleX(0); } }
+
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     radial-gradient(ellipse at center, rgba(10, 15, 28, .55) 0%, rgba(10, 15, 28, .2) 50%, rgba(10, 15, 28, .35) 100%),
     linear-gradient(180deg, rgba(10, 15, 28, .45) 0%, rgba(10, 15, 28, 0) 35%, rgba(10, 15, 28, .2) 70%, var(--bg) 100%);
 }
-@keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.07); } }
 
 .hero__content { max-width: 760px; display: grid; justify-items: center; gap: 22px; animation: rise .9s var(--ease) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }

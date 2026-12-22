@@ -7,7 +7,7 @@
   <meta name="description" content="Rickle City Roleplay: server Minecraft Java roleplay Indonesia. Jadi Polisi, EMS, Mafia, atau warga pekerja. Baca peraturan, zona, dan cara bergabung.">
   <meta name="theme-color" content="#0a0f1c">
   <link rel="canonical" href="https://ricklecity.my.id/">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rickle City Roleplay">
@@ -17,11 +17,20 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/mansion-malam.webp">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <!-- font dimuat belakangan supaya halaman tidak menunggu -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="preload" as="image" href="assets/rk.webp">
+  <link rel="preload" as="image" href="assets/img/kota-wide.webp" media="(min-aspect-ratio: 9/10)">
+  <link rel="preload" as="image" href="assets/img/kota-tall.webp" media="(max-aspect-ratio: 899/1000)">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
+
+<!-- ================= LAYAR PEMBUKA (diatur js/hero.js) ================= -->
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash__logo"><img src="assets/rk.webp" width="192" height="192" alt=""></div>
+  <div class="splash__bar"><span></span></div>
+</div>
 
 <!-- Ikon SVG (dipakai dengan <svg><use href="#i-nama"/></svg>) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,7 +54,7 @@
       <svg><use href="#i-menu"/></svg>
     </button>
     <a class="brand" href="#beranda">
-      <img src="assets/icon.png" alt="" width="34" height="34">
+      <img src="assets/rk.webp" alt="" width="34" height="34">
       <span>Rickle<b>City</b></span>
     </a>
     <nav class="topnav" aria-label="Navigasi utama">
@@ -67,7 +76,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Menu samping" aria-hidden="true">
   <div class="sidebar__head">
     <a class="brand" href="#beranda">
-      <img src="assets/icon.png" alt="" width="34" height="34">
+      <img src="assets/rk.webp" alt="" width="34" height="34">
       <span>Rickle<b>City</b></span>
     </a>
     <button class="icon-btn" id="sidebarClose" aria-label="Tutup menu"><svg><use href="#i-close"/></svg></button>
@@ -105,9 +114,16 @@
 
   <!-- ================= HERO ================= -->
   <section class="hero" id="beranda">
-    <div class="hero__bg" aria-hidden="true"></div>
-    <!-- Render kota Minecraft 3D (js/city3d.js). Kalau gagal, gambar latar di atas tetap tampil. -->
-    <canvas class="hero__city" id="city3d" aria-hidden="true"></canvas>
+    <!-- Kota = gambar jadi, karakter = kubus CSS dari assets/skin.png (js/hero.js) -->
+    <div class="hero__city" aria-hidden="true">
+      <div class="scene">
+        <picture>
+          <source media="(max-aspect-ratio: 899/1000)" srcset="assets/img/kota-tall.webp">
+          <img src="assets/img/kota-wide.webp" alt="" fetchpriority="high">
+        </picture>
+        <div class="mc" id="mc"></div>
+      </div>
+    </div>
     <div class="hero__content">
       <span class="pill"><span class="pill__dot" id="statusDot"></span><span id="statusText">Minecraft Java <span data-version>1.21.8</span></span></span>
       <h1 class="hero__title">
@@ -659,7 +675,7 @@
 
 <footer class="footer">
   <div class="container footer__inner">
-    <a class="brand" href="#beranda"><img src="assets/icon.png" alt="" width="28" height="28"><span>Rickle<b>City</b></span></a>
+    <a class="brand" href="#beranda"><img src="assets/rk.webp" alt="" width="28" height="28"><span>Rickle<b>City</b></span></a>
     <p>&copy; <span id="year">2026</span> Rickle City Roleplay. Bukan produk resmi Minecraft, tidak berafiliasi dengan Mojang atau Microsoft.</p>
   </div>
 </footer>
@@ -674,8 +690,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=8"></script>
-<script src="js/main.js?v=8"></script>
-<script type="module" src="js/city3d.js?v=8"></script>
+<script src="js/hero.js?v=11"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </body>
 </html>
