@@ -333,10 +333,13 @@
 
     /* Animasi angka naik (count-up) dari angka sebelumnya (awal = 0) ke angka baru */
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var gen = 0;   // naik tiap data baru, supaya animasi lama berhenti
     var tween = function (from, to, ms, step) {
+      var mine = gen;
       if (reduceMotion || from === to) { step(to); return; }
       var t0 = performance.now();
       var frame = function (now) {
+        if (mine !== gen) return;
         var k = Math.min(1, (now - t0) / ms);
         var e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k); // easeOutExpo: cepat lalu melambat
         step(Math.round(from + (to - from) * e));
@@ -391,28 +394,31 @@
     };
 
     var render = function (data) {
+      gen++;
       var s = data.server || {}, d = data.discord || {}, ver = SITE.version || "";
       var dot = $("#statusDot"), mcDot = $("#mcDot");
-      [dot, mcDot].forEach(function (el) { el.classList.remove("is-online", "is-offline", "dot--green", "dot--red"); });
-      if (s.online) {
+      [dot, mcDot].forEach(function (el) { el.classList.remove("is-online", "is-offline", "is-maint", "dot--green", "dot--red", "dot--yellow"); });
+      // saat maintenance, proxy mengirim teks "Maintenance" sebagai versi server
+      var maint = s.online && /maintenance/i.test(s.version || "");
+      if (s.online && !maint) {
         dot.classList.add("is-online"); mcDot.classList.add("dot--green");
         countPill(s.players, s.max, ver);
-        if ($("#mcPlayers").textContent === "Offline") $("#mcPlayers").dataset.val = 0;
+        if (/Offline|Tutup/.test($("#mcPlayers").textContent)) $("#mcPlayers").dataset.val = 0;
         countTo("mcPlayers", s.players);
         setText("mcSub", "pemain sedang bermain");
         countTo("mcMax", s.max, " slot");
         $("#mcBar").style.width = (s.max ? Math.min(100, (s.players / s.max) * 100) : 0) + "%";
       } else {
-        dot.classList.add("is-offline"); mcDot.classList.add("dot--red");
-        setText("statusText", "Server offline · Java " + ver);
+        dot.classList.add(maint ? "is-maint" : "is-offline"); mcDot.classList.add(maint ? "dot--yellow" : "dot--red");
+        setText("statusText", (maint ? "Sedang maintenance" : "Server offline") + " · Java " + ver);
         pillVal = { p: 0, m: 0 };
-        setText("mcPlayers", "Offline");
-        setText("mcSub", "server sedang tidak aktif");
+        setText("mcPlayers", maint ? "Tutup" : "Offline");
+        setText("mcSub", maint ? "sedang maintenance" : "server sedang tidak aktif");
         setText("mcMax", "–"); $("#mcMax").dataset.val = 0;
         $("#mcBar").style.width = "0%";
       }
       var names = $("#mcNames");
-      if (s.online && s.names && s.names.length) {
+      if (s.online && !maint && s.names && s.names.length) {
         names.innerHTML = "";
         var lbl = document.createElement("span"); lbl.className = "stats__names-label"; lbl.textContent = "Sedang online:";
         names.appendChild(lbl);

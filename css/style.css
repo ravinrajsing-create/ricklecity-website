@@ -251,6 +251,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .pill__dot.is-online { background: var(--green); box-shadow: 0 0 0 0 rgba(34, 197, 94, .6); animation: pulse 2s infinite; }
 .pill__dot.is-offline { background: var(--red); }
+.pill__dot.is-maint { background: var(--yellow); }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
 
 /* Judul berupa gambar: tidak bisa diselect / diseret */
@@ -312,6 +313,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 #mcDot { background: var(--muted); }
 #mcDot.dot--green { background: var(--green); }
 #mcDot.dot--red { background: var(--red); }
+#mcDot.dot--yellow { background: var(--yellow); box-shadow: 0 0 0 3px rgba(234, 179, 8, .2); }
 .stats__names { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .stats__names-label { color: var(--muted); font-size: .85rem; font-weight: 600; margin-right: 4px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .85rem; font-weight: 600; }
