@@ -29,6 +29,6 @@ path = "api/panel.rs"
 
 [profile.release]
 codegen-units = 1
-lto = "fat"
+lto = "thin"
 opt-level = 3
 strip = true

@@ -14,28 +14,26 @@ use redis::aio::ConnectionManager;
 use ricklecity::{connect, content, handle, server, sha, Ctx, Error, Out};
 use serde_json::{json, Value};
 use std::time::Duration;
-use tokio::sync::OnceCell;
+use tokio::sync::Mutex;
 use tokio::time::timeout;
 use vercel_runtime::{service_fn, AppState, Request, Response, ResponseBody};
 
-static DB: OnceCell<ConnectionManager> = OnceCell::const_new();
+static DB: Mutex<Option<ConnectionManager>> = Mutex::const_new(None);
 
+/// Koneksi dipakai ulang antar permintaan. Kalau putus diam-diam saat fungsi tidur, buat yang baru.
 async fn db() -> Result<ConnectionManager, Error> {
-    let con = DB
-        .get_or_try_init(|| async {
-            let url = std::env::var("REDIS_URL")?;
-            Ok::<_, Error>(timeout(Duration::from_secs(6), connect(&url)).await??)
-        })
-        .await?
-        .clone();
-    // koneksi lama bisa putus saat fungsi tidur; PING pertama memicu sambung ulang
-    for _ in 0..3 {
+    let mut slot = DB.lock().await;
+    if let Some(con) = slot.as_ref() {
         let mut c = con.clone();
-        if let Ok(Ok(_)) = timeout(Duration::from_secs(2), redis::cmd("PING").query_async::<String>(&mut c)).await {
-            return Ok(con);
+        if let Ok(Ok(_)) = timeout(Duration::from_millis(1200), redis::cmd("PING").query_async::<String>(&mut c)).await {
+            return Ok(c);
         }
+        *slot = None;
     }
-    Err("database tidak bisa dihubungi".into())
+    let url = std::env::var("REDIS_URL")?;
+    let con = timeout(Duration::from_secs(5), connect(&url)).await??;
+    *slot = Some(con.clone());
+    Ok(con)
 }
 
 fn header<'a>(req: &'a Request, name: &str) -> &'a str {
