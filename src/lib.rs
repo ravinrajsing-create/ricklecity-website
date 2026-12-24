@@ -9,6 +9,9 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod link;
+pub use link::server;
+
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 type Res = Result<Out, Error>;
 
@@ -36,6 +39,8 @@ pub struct Ctx {
     pub db: ConnectionManager,
     pub prefix: String,
     pub ip: String,
+    /// token sesi pemain dari cookie
+    pub player: Option<String>,
     /// sha256 dari token akun dev pertama; hanya berlaku selama belum ada akun
     pub setup_hash: String,
     pub webhook: Option<String>,
@@ -47,6 +52,8 @@ pub struct Out {
     pub body: Value,
     /// Some("") = hapus sesi, Some(token) = sesi baru
     pub session: Option<String>,
+    /// sama seperti `session`, untuk pemain yang menghubungkan akun Minecraft
+    pub player: Option<String>,
 }
 
 struct Staff {
@@ -55,10 +62,10 @@ struct Staff {
 }
 
 fn ok(body: Value) -> Res {
-    Ok(Out { status: 200, body, session: None })
+    Ok(Out { status: 200, body, session: None, player: None })
 }
 fn fail(status: u16, msg: &str) -> Res {
-    Ok(Out { status, body: json!({ "error": msg }), session: None })
+    Ok(Out { status, body: json!({ "error": msg }), session: None, player: None })
 }
 fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
@@ -266,6 +273,8 @@ pub async fn handle(c: &Ctx, sid: Option<&str>, b: &Value) -> Res {
         "login" => return login(c, b).await,
         "invite.info" | "invite.accept" => return invite_use(c, b, op == "invite.accept").await,
         "ticket.new" => return ticket_new(c, b).await,
+        "link.use" => return link::enter(c, b).await,
+        "link.me" | "link.logout" => return link::me(c, op == "link.logout").await,
         "ticket.view" | "ticket.say" => return ticket_public(c, b, op == "ticket.say").await,
         _ => {}
     }
@@ -277,7 +286,7 @@ pub async fn handle(c: &Ctx, sid: Option<&str>, b: &Value) -> Res {
         "me" => return ok(json!({ "name": me.name, "role": me.role })),
         "logout" => {
             let _: i64 = c.q(&["DEL", &format!("sess:{}", sha(sid.unwrap_or("")))]).await?;
-            return Ok(Out { status: 200, body: json!({ "ok": true }), session: Some(String::new()) });
+            return Ok(Out { status: 200, body: json!({ "ok": true }), session: Some(String::new()), player: None });
         }
         "password" => {
             if !c.allow(&format!("pw:{}", me.name.to_lowercase()), 10, 900).await? {
@@ -445,7 +454,7 @@ async fn login(c: &Ctx, b: &Value) -> Res {
     let Some(u) = u.filter(|_| good) else { return fail(401, "Nama atau password salah.") };
     let _: i64 = c.q(&["DEL", &format!("rl:{}", pair)]).await?;
     let s = c.new_session(&u).await?;
-    Ok(Out { status: 200, body: json!({ "name": u["name"], "role": u["role"] }), session: Some(s) })
+    Ok(Out { status: 200, body: json!({ "name": u["name"], "role": u["role"] }), session: Some(s), player: None })
 }
 
 async fn set_password(c: &Ctx, u: &mut Value, b: &Value, what: &str) -> Res {
@@ -461,7 +470,7 @@ async fn set_password(c: &Ctx, u: &mut Value, b: &Value, what: &str) -> Res {
     c.save_user(u).await?;
     c.log(u["name"].as_str().unwrap_or(""), what).await?;
     let s = c.new_session(u).await?;
-    Ok(Out { status: 200, body: json!({ "name": u["name"], "role": u["role"] }), session: Some(s) })
+    Ok(Out { status: 200, body: json!({ "name": u["name"], "role": u["role"] }), session: Some(s), player: None })
 }
 
 async fn invite_use(c: &Ctx, b: &Value, accept: bool) -> Res {
@@ -595,12 +604,32 @@ mod tests {
         handle(c, sid, &b).await.unwrap()
     }
 
-    #[tokio::test]
-    async fn alur_lengkap() {
-        let Ok(url) = std::env::var("REDIS_URL") else { return };
+    pub async fn ctx() -> Option<(Ctx, String)> {
+        let url = std::env::var("REDIS_URL").ok()?;
         let db = connect(&url).await.unwrap();
         let prefix = format!("test:{}:", &token().unwrap()[..12]);
-        let c = Ctx { db, prefix: prefix.clone(), ip: "1.1.1.1".into(), setup_hash: sha("awal"), webhook: None, site: "x".into() };
+        Some((Ctx { db, prefix, ip: "1.1.1.1".into(), player: None, setup_hash: sha("awal"), webhook: None, site: "x".into() }, url))
+    }
+
+    /// Hapus data tes (hanya key dengan prefix acak ini)
+    pub async fn clean(url: &str, prefix: &str) {
+        let mut db = connect(url).await.unwrap();
+        let mut cur = 0u64;
+        loop {
+            let (next, keys): (u64, Vec<String>) =
+                redis::cmd("SCAN").arg(cur).arg("MATCH").arg(format!("{}*", prefix)).arg("COUNT").arg(500).query_async(&mut db).await.unwrap();
+            for k in keys {
+                let _: i64 = redis::cmd("DEL").arg(k).query_async(&mut db).await.unwrap();
+            }
+            cur = next;
+            if cur == 0 { break; }
+        }
+    }
+
+    #[tokio::test]
+    async fn alur_lengkap() {
+        let Some((c, url)) = ctx().await else { return };
+        let prefix = c.prefix.clone();
         let result = tokio::spawn(async move {
             // tanpa login semua aksi staf ditolak
             for op in ["me", "tickets", "ticket.open", "ticket.reply", "ticket.status", "content.save", "content", "users", "user.invite", "log", "backup", "ticket.delete", "password", "ngawur"] {
@@ -687,18 +716,7 @@ mod tests {
         })
         .await;
 
-        // bersihkan data tes (hanya key dengan prefix acak ini)
-        let mut db = connect(&url).await.unwrap();
-        let mut cur = 0u64;
-        loop {
-            let (next, keys): (u64, Vec<String>) =
-                redis::cmd("SCAN").arg(cur).arg("MATCH").arg(format!("{}*", prefix)).arg("COUNT").arg(500).query_async(&mut db).await.unwrap();
-            for k in keys {
-                let _: i64 = redis::cmd("DEL").arg(k).query_async(&mut db).await.unwrap();
-            }
-            cur = next;
-            if cur == 0 { break; }
-        }
+        clean(&url, &prefix).await;
         result.unwrap();
     }
 }

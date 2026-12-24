@@ -74,7 +74,7 @@
     document.body.classList.remove("no-scroll");
     setTimeout(function () {
       if (!sidebar.classList.contains("is-open")) { overlay.hidden = true; sidebar.style.visibility = ""; }
-    }, 450);
+    }, 620);
   }
   openBtn.addEventListener("click", openSidebar);
   closeBtn.addEventListener("click", closeSidebar);
@@ -82,42 +82,54 @@
   $$("a", sidebar).forEach(function (a) { a.addEventListener("click", closeSidebar); });
 
   /* ---------- Navbar: makin discroll makin kecil, klik = melebar lagi ---------- */
-  var topbar = $("#topbar"), topInner = $(".topbar__inner"), ticking = false;
-  var SHRINK_DIST = 320;      // jarak scroll (px) sampai navbar paling kecil
-  var expanded = false, expandedAt = 0;
+  // Lebar mengejar targetnya pelan-pelan (seperti pegas teredam), jadi scroll cepat pun tetap halus.
+  var topbar = $("#topbar"), topInner = $(".topbar__inner");
+  var SHRINK_DIST = 620;      // jarak scroll (px) sampai navbar paling kecil
+  var SPEED = 3.4;            // makin kecil makin lambat
+  var expanded = false, expandedAt = 0, pos = 0, goal = 0, barRaf = 0, barLast = 0;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function drawBar() {
+    topbar.style.setProperty("--p", pos.toFixed(4));
+    topbar.classList.toggle("is-compact", pos > 0.6);
+  }
+  function stepBar(now) {
+    var dt = Math.min(0.05, (now - barLast) / 1000); barLast = now;
+    pos += (goal - pos) * (1 - Math.exp(-dt * SPEED));
+    if (Math.abs(goal - pos) < 0.0015) { pos = goal; barRaf = 0; } else barRaf = requestAnimationFrame(stepBar);
+    drawBar();
+  }
+  function aim(p) {
+    goal = p;
+    if (calm) { pos = p; drawBar(); }
+    else if (!barRaf && goal !== pos) { barLast = performance.now(); barRaf = requestAnimationFrame(stepBar); }
+  }
   function bounce() {
     topbar.classList.remove("is-bounce"); void topbar.offsetWidth; topbar.classList.add("is-bounce");
   }
-  function animateWidth() {
-    topbar.classList.add("is-animating");
-    clearTimeout(animateWidth.t);
-    animateWidth.t = setTimeout(function () { topbar.classList.remove("is-animating"); }, 600);
-  }
-  function setP(p) {
-    topbar.style.setProperty("--p", p.toFixed(3));
-    var compact = p > 0.55;
-    if (compact !== topbar.classList.contains("is-compact")) topbar.classList.toggle("is-compact", compact);
-  }
   function onScroll() {
-    var y = window.scrollY;
+    var y = window.scrollY, k = Math.min(1, y / SHRINK_DIST);
     topbar.classList.toggle("is-solid", y > 20);
-    if (expanded && Math.abs(y - expandedAt) > 90) {   // discroll lagi -> mengecil lagi
-      expanded = false; animateWidth(); bounce();
-    }
-    setP(expanded ? 0 : Math.min(1, Math.max(0, y / SHRINK_DIST)));
-    ticking = false;
+    if (expanded && Math.abs(y - expandedAt) > 160) expanded = false;   // discroll lagi -> mengecil lagi
+    aim(expanded ? 0 : k * k * (3 - 2 * k));
   }
   topInner.addEventListener("click", function (e) {
     if (!topbar.classList.contains("is-compact")) return;
     if (e.target.closest("#sidebarOpen")) return;   // tombol menu tetap membuka sidebar
     e.preventDefault();
     expanded = true; expandedAt = window.scrollY;
-    animateWidth(); bounce(); setP(0);
+    bounce(); aim(0);
   });
-  window.addEventListener("scroll", function () {
-    if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
-  }, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  /* ---------- Akun Minecraft yang sudah terhubung (lihat js/link.js) ---------- */
+  try {
+    var player = JSON.parse(localStorage.getItem("rk_player"));
+    if (player) {
+      $$("[data-account]").forEach(function (a) { a.textContent = a.closest(".linkband") ? "Lihat levelku" : player.name + " · Lv " + player.level; });
+      $("#ticketForm").elements.minecraft.value = player.name;
+    }
+  } catch (e) { /* belum terhubung */ }
 
   /* ---------- Tandai menu aktif sesuai bagian yang terlihat ---------- */
   var allNav = $$(".topnav a, .sidebar__nav a");
@@ -139,7 +151,7 @@
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("is-visible"); rev.unobserve(e.target); }
       });
-    }, { threshold: .12 });
+    }, { threshold: .08, rootMargin: "0px 0px -6% 0px" });
     revealEls.forEach(function (el) { rev.observe(el); });
   }
 

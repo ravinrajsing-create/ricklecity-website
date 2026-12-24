@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="assets/rk.webp">
   <link rel="preload" as="image" href="assets/img/kota-wide.webp" media="(min-aspect-ratio: 9/10)">
   <link rel="preload" as="image" href="assets/img/kota-tall.webp" media="(max-aspect-ratio: 899/1000)">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -64,6 +64,7 @@
       <a href="#rules">Rules</a>
       <a href="#galeri">Galeri</a>
       <a href="#tiket">Tiket</a>
+      <a href="/link" data-account>Link akun</a>
     </nav>
     <a class="btn btn-discord btn-sm topbar__discord" data-discord href="https://discord.gg/mXku54HCy" target="_blank" rel="noopener">
       <svg><use href="#i-discord"/></svg><span>Discord</span>
@@ -90,10 +91,12 @@
     <a href="#galeri">Galeri</a>
     <a href="#tim">Tim</a>
     <a href="#tiket">Tiket Bantuan</a>
+    <a href="/link" data-account>Link akun Minecraft</a>
 
     <p class="sidebar__label">Peraturan</p>
     <a href="#zona"><i class="dot dot--green"></i>Zona Kota</a>
     <a href="#rules" data-tab-link="rp">Dasar Roleplay</a>
+    <a href="#rules" data-tab-link="crime">Kriminal &amp; Peperangan</a>
     <a href="#rules" data-tab-link="game">Gameplay</a>
     <a href="#rules" data-tab-link="discord">Discord</a>
     <a href="#sanksi">Tingkat Sanksi</a>
@@ -241,6 +244,17 @@
     </div>
   </section>
 
+  <!-- ================= LINK AKUN ================= -->
+  <section class="linkband" aria-label="Link akun Minecraft">
+    <div class="container linkband__inner">
+      <div>
+        <h2>Hubungkan akun Minecraft, dapat sepeda</h2>
+        <p>Ketik <code>/linkweb</code> di server, lalu masukkan kodenya di website. Makin lama kamu bermain, makin tinggi levelmu.</p>
+      </div>
+      <a class="btn btn-primary" href="/link" data-account>Link akun</a>
+    </div>
+  </section>
+
   <!-- ================= ZONA ================= -->
   <section class="section" id="zona">
     <div class="container">
@@ -316,6 +330,7 @@
       <div class="rules-tools">
         <div class="tabs" role="tablist" aria-label="Kategori rules">
           <button class="tab is-active" role="tab" aria-selected="true" data-tab="rp">Dasar Roleplay</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="crime">Kriminal</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="game">Gameplay</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="discord">Discord</button>
         </div>
@@ -427,6 +442,108 @@
           <summary><span class="rule__code">Nama</span><span class="rule__name">Nama &amp; Karakter Realistis</span></summary>
           <div class="rule__body">
             <p>Gunakan nama karakter yang wajar, misalnya "Budi Santoso" atau "Vito Moretti". Dilarang nama selebriti, kasar, atau candaan.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- ===== KRIMINAL ===== -->
+      <div class="rule-panel" data-panel="crime" role="tabpanel">
+        <h3 class="panel-title">Kriminal &amp; Peperangan</h3>
+
+        <details class="rule">
+          <summary><span class="rule__code">Umum</span><span class="rule__name">Aturan dasar kriminal</span></summary>
+          <div class="rule__body">
+            <p>Setiap aksi kriminal butuh alasan RP dan interaksi lebih dulu. Aksi kriminal dilarang di Green Zone, dan setelah mati kamu tetap terikat NLR 15 menit.</p>
+            <ul class="ex"><li class="ok">Mengancam lebih dulu dan memberi korban waktu untuk menjawab.</li><li class="bad">Menyerang tanpa bicara, lalu mengaku sedang merampok.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Begal</span><span class="rule__name">Pembegalan</span></summary>
+          <div class="rule__body">
+            <p>Hanya di Yellow Zone, paling banyak 4 pelaku. Yang boleh diambil hanya uang tunai dan barang yang dibawa korban. Korban yang menurut tidak boleh dibunuh. Korban yang sama baru boleh dibegal lagi setelah 1 jam.</p>
+            <ul class="ex"><li class="ok">Menodong korban di jalan sepi, mengambil uang tunainya, lalu pergi.</li><li class="bad">Memaksa korban mengambil uang dari bank.</li><li class="bad">Membegal pemain yang total bermainnya belum 2 jam.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Rampok</span><span class="rule__name">Perampokan rumah dan toko</span></summary>
+          <div class="rule__body">
+            <p>Pemilik atau penjaga harus sedang online dan punya kesempatan merespons. Dilarang merusak bangunan atau memakai bug untuk masuk.</p>
+            <ul class="ex"><li class="ok">Masuk lewat pintu yang terbuka, lalu menyandera penjaga toko.</li><li class="bad">Merampok rumah saat pemiliknya offline.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Culik</span><span class="rule__name">Penculikan</span></summary>
+          <div class="rule__body">
+            <p>Harus ada tujuan RP yang jelas, misalnya tebusan atau informasi. Paling lama 30 menit, dan pelaku wajib terus memainkan RP dengan korban. Setelah selesai, korban dilepas di tempat aman.</p>
+            <ul class="ex"><li class="ok">Menculik anggota faksi lawan, lalu menghubungi bosnya untuk meminta tebusan.</li><li class="bad">Mengurung korban lalu ditinggal AFK.</li><li class="bad">Meminta tebusan berupa rumah, kendaraan, atau uang asli.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Sandera</span><span class="rule__name">Penyanderaan dan negosiasi</span></summary>
+          <div class="rule__body">
+            <p>Sandera harus orang yang benar-benar disandera, bukan teman sendiri. Selama negosiasi berjalan, polisi dan pelaku dilarang menembak lebih dulu. Satu sandera untuk satu permintaan.</p>
+            <ul class="ex"><li class="ok">Menukar satu sandera dengan jalan keluar tanpa dikejar selama 1 menit.</li><li class="bad">Memakai teman satu geng sebagai sandera pura-pura.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Siksa</span><span class="rule__name">Batas kekerasan RP</span></summary>
+          <div class="rule__body">
+            <p>Penyiksaan hanya boleh digambarkan secara ringan, dan korban berhak meminta adegan dilewati lewat chat OOC. RP bertema kekerasan seksual dilarang total dan langsung ban permanen.</p>
+            <ul class="ex"><li class="ok">Melewati adegan setelah korban meminta lewat ((skip)).</li><li class="bad">Memaksa korban melanjutkan adegan yang sudah ia tolak.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Perang</span><span class="rule__name">Aturan umum peperangan</span></summary>
+          <div class="rule__body">
+            <p>Perang hanya antar faksi atau geng, dan harus dipicu konflik RP. Ada tiga jenis: <b>Perang Kilat</b>, <b>Perang Terbuka</b>, dan <b>Serbuan Markas</b>. Warga, EMS, dan polisi yang tidak terlibat bukan target. Yang mati tidak boleh kembali sampai perang selesai. Setelah selesai, kedua pihak gencatan senjata 24 jam.</p>
+            <ul class="ex"><li class="ok">Menyebutkan jenis perang dengan jelas sebelum tembakan pertama.</li><li class="bad">Menarik warga sipil untuk menambah pasukan.</li><li class="bad">Menembak EMS yang sedang menolong korban.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Kilat</span><span class="rule__name">Perang Kilat (mendadak)</span></summary>
+          <div class="rule__body">
+            <p><b>Kapan:</b> langsung di tempat, tanpa jadwal, setelah konflik RP memanas.
+<b>Tempat:</b> Yellow Zone, bukan di markas siapa pun.
+<b>Lama:</b> paling lama 20 menit.
+<b>Looting:</b> boleh, hanya senjata dan peluru yang dibawa korban.</p>
+            <ul class="ex"><li class="ok">Dua geng bertemu di jalan, adu mulut, lalu salah satu bos menyatakan perang.</li><li class="bad">Menembak anggota geng lain dari atap tanpa pernyataan apa pun.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Terbuka</span><span class="rule__name">Perang Terbuka (dua pihak sepakat)</span></summary>
+          <div class="rule__body">
+            <p><b>Kapan:</b> dijadwalkan dan disetujui kedua bos, lalu dilaporkan lewat tiket paling lambat 1 jam sebelumnya.
+<b>Tempat:</b> lokasi yang disepakati, di luar Green Zone.
+<b>Lama:</b> sesuai kesepakatan, paling lama 45 menit.
+<b>Looting:</b> mengikuti kesepakatan yang ditulis di tiket.</p>
+            <ul class="ex"><li class="ok">Kedua bos sepakat 10 lawan 10 di pelabuhan jam 20.00.</li><li class="bad">Membawa pasukan lebih banyak dari yang disepakati.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Serbuan</span><span class="rule__name">Serbuan Markas (satu pihak menyerang)</span></summary>
+          <div class="rule__body">
+            <p><b>Kapan:</b> penyerang memberi peringatan IC paling lambat 15 menit sebelumnya, dan minimal 3 anggota pihak bertahan sedang online.
+<b>Tempat:</b> hanya markas pihak yang diserang.
+<b>Lama:</b> paling lama 30 menit.
+<b>Looting:</b> dilarang total, baik isi markas maupun barang korban.</p>
+            <ul class="ex"><li class="ok">Mengirim ultimatum, menyerbu 15 menit kemudian, lalu mundur setelah menang.</li><li class="bad">Membuka peti di markas lawan.</li><li class="bad">Merusak bangunan atau menyerbu markas yang kosong.</li></ul>
+          </div>
+        </details>
+
+        <details class="rule">
+          <summary><span class="rule__code">Khianat</span><span class="rule__name">Pengkhianatan faksi</span></summary>
+          <div class="rule__body">
+            <p>Boleh mengkhianati faksi sendiri kalau alur RP-nya sudah dibangun dan bosnya tahu lewat RP. Dilarang bergabung hanya untuk mencuri isi gudang lalu keluar.</p>
+            <ul class="ex"><li class="ok">Dibujuk faksi lawan selama beberapa hari, lalu berpindah pihak dalam satu adegan.</li><li class="bad">Bergabung hari ini, menguras gudang, lalu keluar.</li></ul>
           </div>
         </details>
       </div>
@@ -697,6 +814,6 @@
 <script src="js/hero.js?v=11"></script>
 <script src="js/config.js?v=11"></script>
 <script src="js/content.js?v=1"></script>
-<script src="js/main.js?v=13"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

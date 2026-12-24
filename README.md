@@ -16,6 +16,7 @@ ricklecity-website/
 ├─ api/panel.rs      fungsi Vercel (Rust): dashboard staf, tiket chat, isi web
 ├─ src/lib.rs        logika dashboard + tes otomatis
 ├─ panel.html        dashboard staf (/panel)
+├─ link.html         link akun Minecraft: kode /linkweb, level, EXP (/link)
 ├─ tiket.html        chat tiket untuk pemain (/tiket)
 ├─ Cargo.toml        daftar library Rust untuk fungsi di folder api/
 ├─ assets/           logo, logo judul (logo-title.webp), skin karakter (skin.png), gambar galeri
@@ -53,7 +54,7 @@ Kalau link undangan Discord diganti atau kedaluwarsa, ganti juga di `js/config.j
 - **Tiket:** form di halaman utama membuat tiket, lalu pemain mendapat link chat pribadi `/tiket#nomor.kunci`. Tiket baru dan balasan pemain juga muncul di Discord.
 - **Database:** Redis di Vercel (tab Storage). Paket gratis 30 MB, jadi unduh backup secara berkala dari menu Riwayat.
 
-Environment Variables di Vercel: `REDIS_URL` (otomatis dari Storage), `DISCORD_TICKET_WEBHOOK` (notifikasi Discord), `PANEL_SETUP_HASH` (hanya dipakai untuk membuat akun dev pertama).
+Environment Variables di Vercel: `REDIS_URL` (otomatis dari Storage), `DISCORD_TICKET_WEBHOOK` (notifikasi Discord), `SERVER_KEY_HASH` (sha256 kunci server Minecraft untuk /linkweb), `PANEL_SETUP_HASH` (hanya dipakai untuk membuat akun dev pertama).
 
 Tips gambar: pakai ukuran lebar ±1600px untuk versi besar dan ±720px untuk versi kecil (`-sm.webp`), format `.webp` supaya ringan.
 

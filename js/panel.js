@@ -143,14 +143,14 @@
 
   /* ---------- Edit web ---------- */
   var S = "text", A = "area", L = "lines";
-  var RULE = [["code", "Kode", S], ["name", "Nama aturan", S], ["body", "Penjelasan", A, "Pakai **teks** untuk tebal."], ["ok", "Contoh yang benar", L], ["bad", "Contoh pelanggaran", L]];
+  var RULE = [["code", "Kode", S], ["name", "Nama aturan", S], ["body", "Penjelasan", A, "Pakai **teks** untuk tebal. Baris baru ikut tampil di web."], ["ok", "Contoh yang benar", L], ["bad", "Contoh pelanggaran", L]];
   var FORMS = {
     situs: { label: "Umum & pengumuman", fields: [
       ["notice", "Pengumuman", A, "Tampil di bagian paling atas halaman. Kosongkan untuk menyembunyikan."], ["sub", "Teks di bawah logo", A],
       ["ip", "IP server", S, "Alamat yang disalin pengunjung. Status online tetap dibaca dari server utama."], ["version", "Versi Minecraft", S], ["discord", "Link Discord", S, "Diawali https://discord.gg/"]] },
     jobs: { label: "Pekerjaan", list: [["title", "Nama", S], ["tag", "Kelompok", S], ["text", "Penjelasan", A], ["color", "Warna", { "": "Abu-abu", blue: "Biru", green: "Hijau", red: "Merah" }]], add: "Tambah pekerjaan" },
     zones: { label: "Zona", fixed: ["Green Zone", "Yellow Zone", "Red Zone"], list: [["title", "Judul", S], ["desc", "Penjelasan", A], ["places", "Lokasi", L], ["no", "Dilarang", L], ["yes", "Boleh", L]] },
-    rules: { label: "Rules", groups: { rp: "Dasar roleplay", game: "Gameplay", discord: "Discord" }, list: RULE, add: "Tambah aturan" },
+    rules: { label: "Rules", groups: { rp: "Dasar roleplay", crime: "Kriminal & peperangan", game: "Gameplay", discord: "Discord" }, list: RULE, add: "Tambah aturan" },
     team: { label: "Tim", list: [["name", "Nama", S], ["role", "Jabatan", S]], add: "Tambah anggota" }
   };
   function web(section) {
@@ -159,7 +159,9 @@
     view.replaceChildren(h("p.empty", null, "Memuat isi web…"));
     Promise.all([api("content"), fetch("/").then(function (r) { return r.text(); })]).then(function (r) {
       var base = RKContent.extract(new DOMParser().parseFromString(r[1], "text/html"));
-      editor(section, JSON.parse(JSON.stringify(r[0][section] || base[section])), !!r[0][section]);
+      var data = r[0][section] || base[section];
+      if (FORMS[section].groups) data = Object.assign({}, base[section], data);
+      editor(section, JSON.parse(JSON.stringify(data)), !!r[0][section]);
     }).catch(guard);
   }
   function editor(section, data, edited) {
